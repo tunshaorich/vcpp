@@ -17,6 +17,4 @@ brew install pkg-config autoconf-archive automake libtool
 ln -s /usr/bin/clang++ /usr/local/bin/c++
 ln -s /usr/bin/clang /usr/local/bin/cc
 
-安装xcode，然后sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
 cmake降级到3.xxx版本
