@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "build-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "vcpkg-base",
+      "hidden": true,
+      "description": "请添加 VCPKG_ROOT 环境变量，或者在下面配置中 environment 字段添加",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+    },
+    {
+      "name": "flags-dbg",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "flags-rel",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "flags-profile",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "cflags-asan",
+      "hidden": true,
+      "description": "AddressSanitizer 编译，运行时添加环境变量 ASAN_OPTIONS=detect_leaks=1:halt_on_error=0",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "-fsanitize=address",
+        "CMAKE_CXX_FLAGS_INIT": "-fsanitize=address"
+      }
+    },
+    {
+      "name": "cflags-lsan",
+      "hidden": true,
+      "description": "LeakSanitizer 编译，运行时添加环境变量 LSAN_OPTIONS=verbosity=1:log_threads=1",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "-fsanitize=leak",
+        "CMAKE_CXX_FLAGS_INIT": "-fsanitize=leak"
+      }
+    }
+  ]
+}

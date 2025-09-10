@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "vcpp",
+  "description": "vcpkg format-manifest vcpkg.json",
+  "homepage": "https://git.woa.com/huahua/vcpp",
+  "dependencies": [
+    {
+      "name": "abseil",
+      "features": [
+        "cxx17"
+      ]
+    },
+    "fmt",
+    {
+      "name": "libmagic",
+      "features": [
+        "zlib"
+      ]
+    },
+    "openssl"
+  ],
+  "features": {
+    "benchmark": {
+      "description": "启用 benchmark",
+      "dependencies": [
+        "benchmark"
+      ]
+    },
+    "tests": {
+      "description": "启用单元测试",
+      "dependencies": [
+        "googletest"
+      ]
+    }
+  }
+}

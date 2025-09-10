@@ -1,0 +1,63 @@
+{
+  "version": 6,
+  "include": [
+    "vcpkg/cmake/presets/windows.json",
+    "vcpkg/cmake/presets/linux.json",
+    "vcpkg/cmake/presets/macos.json"
+  ],
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "nothing",
+      "description": "preset in vcpkg/cmake/presets/",
+      "hidden": true
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default"
+    },
+    {
+      "name": "install",
+      "configurePreset": "default",
+      "targets": "install"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": true
+      }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "default",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "default"
+        },
+        {
+          "type": "build",
+          "name": "default"
+        },
+        {
+          "type": "build",
+          "name": "install"
+        }
+      ]
+    }
+  ]
+}

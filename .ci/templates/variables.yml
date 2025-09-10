@@ -1,0 +1,16 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+variables:
+  BUILD_TYPE:
+    value: Release
+    props:
+      label: 构建类型
+      type: selector
+      options:
+        - id: Debug
+          label: Debug
+        - id: Release
+          label: Release
+        - id: RelWithDebInfo
+          label: RelWithDebInfo
+      required: true

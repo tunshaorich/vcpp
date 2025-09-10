@@ -1,0 +1,50 @@
+{
+  "folders": [
+    {
+      "name": "vcpp",
+      "path": "."
+    }
+  ],
+  // 推荐安装插件
+  "extensions": {
+    "recommendations": [
+      // CMake 主插件，用于CMake配置、编译等
+      "ms-vscode.cmake-tools",
+      // CMake 语法高亮插件
+      "twxs.cmake",
+      // C++支持，与clangd冲突，无需调试时无需安装
+      // "ms-vscode.cpptools",
+      // clangd 插件支持，支持C++语法解析，自动补全等功能
+      "llvm-vs-code-extensions.vscode-clangd",
+      // lldb 远程调试支持
+      "llvm-vs-code-extensions.lldb-dap",
+      // CMakeLists.txt 格式化，需要使用 pip3 instal cmake-format
+      "cheshirekow.cmake-format"
+    ],
+    "unwantedRecommendations": []
+  },
+  // 推荐设置
+  "settings": {
+    "cmake.configureOnOpen": true,
+    "cmake.generator": "Ninja",
+    "cmake.buildDirectory": "${workspaceFolder}/out/build/${buildType}",
+    "cmake.installPrefix": "${workspaceFolder}/out/install/${buildType}",
+    "cmake.sourceDirectory": "${workspaceFolder}",
+    "cmake.allowCommentsInPresetsFile": true,
+    "clangd.arguments": [
+      // 开启clang-tidy
+      "--clang-tidy",
+      // 全代码库补全
+      "--all-scopes-completion",
+      // 详细补全
+      "--completion-style=bundled",
+      "--header-insertion=iwyu",
+      // 输入建议中，已包含头文件的项与还未包含头文件的项会以圆点加以区分
+      "--header-insertion-decorators",
+      // "--log=error",
+      // 后台线程数，可根据机器配置自行调整
+      //   "-j=1",
+      "--background-index"
+    ]
+  }
+}

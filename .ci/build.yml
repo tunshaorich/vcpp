@@ -1,0 +1,27 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+version: v2.0
+
+name: "[AIO] - Develop"
+
+notices:
+  - type: wework-message
+
+on:
+  push:
+    branches: ["*"]
+  tag:
+    tags: ["*"]
+  mr:
+    target-branches: ["*"]
+  manual: enabled # 允许手动执行当前流水线
+
+variables:
+  template:
+    - name: variables.yml
+
+stages:
+  - name: 多平台编译
+    jobs:
+      template:
+        - name: jobs-build.yml

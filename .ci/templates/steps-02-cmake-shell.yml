@@ -1,0 +1,42 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+parameters:
+  - template: vars-params.yml
+
+steps:
+  - name: CMake Configure
+    id: step_cmake_configure
+    run: |
+      cmake_args=(
+        "-DCMAKE_TOOLCHAIN_FILE=${{parameters.VCPKG_TOOLCHAIN}}"
+        "-DCMAKE_C_COMPILER=clang"
+        "-DCMAKE_CXX_COMPILER=clang++"
+        "-DCMAKE_BUILD_TYPE=${{variables.BUILD_TYPE}}"
+        "-DCMAKE_C_FLAGS_INIT=--target=${{parameters.CLANG_TRIPLET}}"
+        "-DCMAKE_CXX_FLAGS_INIT=--target=${{parameters.CLANG_TRIPLET}}"
+        "-DVCPKG_TARGET_TRIPLET=${{parameters.VCPKG_TARGET_TRIPLET}}"
+        "-DVCPKG_HOST_TRIPLET=${{parameters.VCPKG_HOST_TRIPLET}}"
+        "-DVCPKG_VERBOSE=ON"
+        "-S" "${{parameters.SRC_ROOT}}"
+        "-B" "${{parameters.BUILD_ROOT}}"
+        "-G" "Ninja"
+      )
+
+      # 执行 CMake
+      echo "CMake Args: cmake ${cmake_args[*]}"
+      cmake  --fresh "${cmake_args[@]}"
+
+  - name: CMake Build
+    id: step_cmake_build
+    run: |
+      cmake --build "${{parameters.BUILD_ROOT}}"
+      cmake -E copy "${{parameters.BUILD_ROOT}}/tools/encipher/encipher" "${{parameters.BUILD_ROOT}}/encipher-${{parameters.VCPKG_TARGET_TRIPLET}}"
+
+  - name: 归档构件
+    id: step_cmake_archive
+    uses: UploadArtifactory@7.*
+    with:
+      destPath: "custom/${{parameters.VCPKG_TARGET_TRIPLET}}/"
+      filePath: "${{parameters.BUILD_ROOT}}/encipher-${{parameters.VCPKG_TARGET_TRIPLET}}"
+      downloadFiles: '[{"path":"","param":""}]'
+      metadata: '[{"key":"","value":""}]'

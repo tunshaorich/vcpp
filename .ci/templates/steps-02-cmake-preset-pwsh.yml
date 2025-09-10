@@ -1,0 +1,52 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+parameters:
+  - name: CMAKE_PRESET_NAME
+    type: string
+
+  - name: TARGET_SUFFIX_NAME
+    type: string
+
+  - name: MSVC_ARCH
+    type: string
+
+  - name: MSVC_HOST_ARCH
+    type: string
+
+  - name: VCPKG_TOOLCHAIN
+    type: string
+    default: "${{ci.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+
+  - name: SOURCE_ROOT
+    type: string
+    default: "${{ci.workspace}}/src"
+
+  - name: VCPKG_VISUAL_STUDIO_PATH
+    type: string
+    default: "C:/Program Files/Microsoft Visual Studio/2022/Community"
+
+steps:
+  - name: CMake Presets
+    shell: powershell
+    run: |
+      $ErrorActionPreference = "Stop"
+      & '${{parameters.VCPKG_VISUAL_STUDIO_PATH}}\Common7\Tools\Launch-VsDevShell.ps1' -Arch ${{parameters.MSVC_ARCH}} -HostArch ${{parameters.MSVC_HOST_ARCH}} -SkipAutomaticLocation
+      $ninjaExe = Get-Command ninja -ErrorAction SilentlyContinue
+      if (-not $ninjaExe) {
+        choco install -y ninja --no-progress
+      }
+      Write-Host "========== CMake Configure =========="
+      cmake --fresh --preset "${{parameters.CMAKE_PRESET_NAME}}" --toolchain "${{parameters.VCPKG_TOOLCHAIN}}" -S "${{parameters.SOURCE_ROOT}}" -B "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}" -DCMAKE_INSTALL_PREFIX="${{ci.workspace}}/install/${{parameters.CMAKE_PRESET_NAME}}"
+      Write-Host "========== CMake Build =========="
+      cmake --build "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}"
+      Write-Host "========== CMake Install =========="
+      cmake --build "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}" --target install
+      cd "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}"
+      cpack -G ZIP -D CPACK_PACKAGE_FILE_NAME="vcpp-${{parameters.TARGET_SUFFIX_NAME}}"
+
+  - name: 归档构件
+    uses: UploadArtifactory@7.*
+    with:
+      repoName: custom
+      destPath: "vcpp"
+      filePath: "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}/vcpp-*.zip"

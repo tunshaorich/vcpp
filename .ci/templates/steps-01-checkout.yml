@@ -1,0 +1,26 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+parameters:
+  - template: vars-params.yml
+
+steps:
+  - name: 拉取 vcpkg
+    checkout: https://mirrors.tencent.com/github.com/microsoft/vcpkg
+    id: step_repo_vcpkg
+    with:
+      authType: EMPTY
+      pullType: TAG
+      refName: 2024.11.16
+      localPath: vcpkg
+      strategy: INCREMENT_UPDATE
+      fetchDepth: "1"
+      enableGitLfs: false
+      enableSubmodule: false
+
+  - name: 拉取 vcpp
+    checkout: self
+    id: step_repo_self
+    with:
+      localPath: src
+      enableFetchRefSpec: true
+      enableGitClean: false

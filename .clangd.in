@@ -1,0 +1,35 @@
+CompileFlags:
+  CompilationDatabase: "@CMAKE_BINARY_DIR@"
+  Remove:
+    - -march=*
+    - -mtune=*
+
+Index:
+  Background: Build # 后台构建索引
+  StandardLibrary: Yes # 索引标准库
+
+Diagnostics:
+  ClangTidy:
+    Add:
+      # - readability-* # readability 检查
+      # - performance-*
+      - performance-for-range-copy
+      - performance-unnecessary-copy-initialization
+      - performance-move-const-arg
+      - modernize-use-auto
+      - modernize-use-nullptr
+    Remove:
+      - misc-*
+      - readability-magic-numbers # 魔数检查通常太严格
+  UnusedIncludes: Strict
+
+InlayHints:
+  Enabled: No # 关闭内联提示以提升性能
+  ParameterNames: No
+  DeducedTypes: No
+
+Completion:
+  AllScopes: No # 限制补全范围
+
+Hover:
+  ShowAKA: No # 减少悬停信息

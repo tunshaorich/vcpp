@@ -1,0 +1,33 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+parameters:
+  - name: CMAKE_PRESET_NAME
+    type: string
+
+  - name: TARGET_SUFFIX_NAME
+    type: string
+
+  - name: VCPKG_TOOLCHAIN
+    type: string
+    default: "${{ci.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+
+  - name: SOURCE_ROOT
+    type: string
+    default: "${{ci.workspace}}/src"
+
+steps:
+  - name: CMake Presets
+    run: |
+      set -ex
+      cmake --fresh --preset "${{parameters.CMAKE_PRESET_NAME}}" --toolchain "${{parameters.VCPKG_TOOLCHAIN}}" -S "${{parameters.SOURCE_ROOT}}" -B "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}" -DCMAKE_INSTALL_PREFIX="${{ci.workspace}}/install/${{parameters.CMAKE_PRESET_NAME}}"
+      cmake --build "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}"
+      cmake --build "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}" --target install
+      cd "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}"
+      cpack -G ZIP -D CPACK_PACKAGE_FILE_NAME="vcpp-${{parameters.TARGET_SUFFIX_NAME}}"
+
+  - name: 归档构件
+    uses: UploadArtifactory@7.*
+    with:
+      repoName: custom
+      destPath: "vcpp"
+      filePath: "${{ci.workspace}}/build/${{parameters.CMAKE_PRESET_NAME}}/vcpp-*.zip"

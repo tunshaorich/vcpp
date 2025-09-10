@@ -1,0 +1,67 @@
+# Copyright 2025 Tencent. All rights reserved.
+
+# Stream CI
+# https://iwiki.woa.com/pages/viewpage.action?pageId=686380000
+# YAML schemas
+# https://iwiki.woa.com/pages/viewpage.action?pageId=1099384238
+
+parameters:
+
+  - name: VCPKG_BINARY_SOURCES
+    type: string
+    default: "clear;http,http://lingtonke-1251316161.cos-internal.ap-guangzhou.tencentcos.cn/vcpkg_binary_cache/{name}/{triplet}/{version}/{sha},readwrite"
+
+jobs:
+  job_x64_linux:
+    name: Linux x64
+    runs-on:
+      pool-name: docker
+      container:
+        image: mirrors.tencent.com/docx-online/tlinux3.2-ooxml-ci:20250424
+    env:
+      VCPKG_BINARY_SOURCES: "${{parameters.VCPKG_BINARY_SOURCES}}"
+    steps:
+      - template: steps-01-checkout.yml
+      - template: steps-02-cmake-preset-shell.yml
+        parameters:
+          CMAKE_PRESET_NAME: ci-x64-linux
+          TARGET_SUFFIX_NAME: x64-linux
+
+  job_windows:
+    name: Windows x64 + arm64
+    runs-on:
+      pool-name: windows-2016
+    env:
+      # VCPKG_BINARY_SOURCES: "${{parameters.VCPKG_BINARY_SOURCES}}"
+    steps:
+      - template: steps-01-checkout.yml
+      - template: steps-02-cmake-preset-pwsh.yml
+        parameters:
+          CMAKE_PRESET_NAME: ci-x64-windows
+          TARGET_SUFFIX_NAME: x64-windows
+          MSVC_ARCH: amd64
+          MSVC_HOST_ARCH: amd64
+      - template: steps-02-cmake-preset-pwsh.yml
+        parameters:
+          CMAKE_PRESET_NAME: ci-arm64-windows
+          TARGET_SUFFIX_NAME: arm64-windows
+          MSVC_ARCH: arm64
+          MSVC_HOST_ARCH: amd64
+
+  job_macos:
+    name: macOS x64 + arm64
+    runs-on:
+      pool-name: macos-Ventura
+      xcode: "15.2"
+    env:
+      VCPKG_BINARY_SOURCES: "${{parameters.VCPKG_BINARY_SOURCES}}"
+    steps:
+      - template: steps-01-checkout.yml
+      - template: steps-02-cmake-preset-shell.yml
+        parameters:
+          CMAKE_PRESET_NAME: ci-x64-macos
+          TARGET_SUFFIX_NAME: x64-macos
+      - template: steps-02-cmake-preset-shell.yml
+        parameters:
+          CMAKE_PRESET_NAME: ci-arm64-macos
+          TARGET_SUFFIX_NAME: arm64-macos

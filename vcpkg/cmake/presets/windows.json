@@ -1,0 +1,127 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "include": [
+    "base.json"
+  ],
+  "configurePresets": [
+    {
+      "name": "win-clang-base",
+      "inherits": "build-base",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl.exe",
+        "CMAKE_CXX_COMPILER": "clang-cl.exe",
+        "CMAKE_RC_COMPILER": "llvm-rc.exe"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "flags-win-x86",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "--target=i686-pc-windows-msvc",
+        "CMAKE_CXX_FLAGS_INIT": "--target=i686-pc-windows-msvc"
+      }
+    },
+    {
+      "name": "flags-win-arm64",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "--target=arm64-pc-windows-msvc",
+        "CMAKE_CXX_FLAGS_INIT": "--target=arm64-pc-windows-msvc"
+      }
+    },
+    {
+      "name": "win-default",
+      "hidden": true,
+      "inherits": [
+        "win-clang-base",
+        "vcpkg-base"
+      ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "x64-windows-static-dbg",
+      "inherits": [
+        "win-default",
+        "flags-dbg"
+      ],
+      "cacheVariables": {
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "VCPKG_HOST_TRIPLET": "x64-windows"
+      },
+      "description": "Windows 默认编译，全静态链接"
+    },
+    {
+      "name": "x64-windows-static-rel",
+      "inherits": [
+        "win-default",
+        "flags-rel"
+      ],
+      "cacheVariables": {
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "VCPKG_HOST_TRIPLET": "x64-windows"
+      },
+      "description": "Windows 默认编译，全静态链接"
+    },
+    {
+      "name": "arm64-windows-dbg",
+      "inherits": [
+        "win-default",
+        "flags-win-arm64",
+        "flags-dbg"
+      ],
+      "architecture": {
+        "value": "arm64",
+        "strategy": "external"
+      },
+      "description": "Windows x64_arm64 交叉编译，全静态链接"
+    },
+    {
+      "name": "ci-x64-windows",
+      "inherits": [
+        "flags-rel",
+        "win-default"
+      ],
+      "cacheVariables": {
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "VCPKG_HOST_TRIPLET": "x64-windows"
+      },
+      "description": "Windows x64 编译，全静态链接"
+    },
+    {
+      "name": "ci-arm64-windows",
+      "inherits": [
+        "flags-win-arm64",
+        "flags-rel",
+        "win-default"
+      ],
+      "architecture": {
+        "value": "arm64",
+        "strategy": "external"
+      },
+      "cacheVariables": {
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>",
+        "VCPKG_TARGET_TRIPLET": "arm64-windows-static",
+        "VCPKG_HOST_TRIPLET": "x64-windows"
+      },
+      "description": "Windows x64_arm64 交叉编译，全静态链接"
+    }
+  ]
+}

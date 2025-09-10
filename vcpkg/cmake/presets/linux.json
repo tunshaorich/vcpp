@@ -1,0 +1,155 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "include": [
+    "base.json"
+  ],
+  "configurePresets": [
+    {
+      "name": "clang-base",
+      "inherits": "build-base",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "flags-x64-linux",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "--target=x86_64-linux-gnu",
+        "CMAKE_CXX_FLAGS_INIT": "--target=x86_64-linux-gnu"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "flags-arm64-linux",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "--target=aarch64-linux-gnu",
+        "CMAKE_CXX_FLAGS_INIT": "--target=aarch64-linux-gnu"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "cflags-libcxx",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS_INIT": "-stdlib=libc++"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "cflags-libcxx-asan",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_INIT": "-fsanitize=address",
+        "CMAKE_CXX_FLAGS_INIT": "-stdlib=libc++ -fsanitize=address"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "default",
+      "inherits": [
+        "clang-base",
+        "vcpkg-base",
+        "flags-rel"
+      ]
+    },
+    {
+      "name": "ci-x64-linux",
+      "inherits": [
+        "default",
+        "flags-x64-linux"
+      ],
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "VCPKG_HOST_TRIPLET": "x64-linux"
+      }
+    },
+    {
+      "name": "ci-arm64-linux",
+      "inherits": [
+        "default",
+        "flags-arm64-linux"
+      ],
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "arm64-linux",
+        "VCPKG_HOST_TRIPLET": "x64-linux"
+      }
+    },
+    {
+      "name": "dev-dbg",
+      "description": "通用 Debug 编译，未设置 triplet，vcpkg 将根据当前系统默认选择",
+      "inherits": [
+        "flags-dbg",
+        "default"
+      ]
+    },
+    {
+      "name": "dev-profile",
+      "description": "通用 Release 编译，未设置 triplet，vcpkg 将根据当前系统默认选择",
+      "inherits": [
+        "flags-profile",
+        "default"
+      ]
+    },
+    {
+      "name": "x64-linux-libcxx-dbg",
+      "inherits": [
+        "cflags-libcxx",
+        "dev-dbg"
+      ],
+      "description": "专为 Linux 宝宝设计，C++基础库链接 libcxx，以解决 std::string/map 等调试问题，x64-linux-libcxx 默认不存在，需要拷贝 x64-linux 并添加 -stdlib=libc++",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-linux-libcxx"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "x64-linux-libcxx-rel",
+      "inherits": [
+        "flags-rel",
+        "x64-linux-libcxx-dbg"
+      ]
+    },
+    {
+      "name": "x64-linux-libcxx-asan",
+      "inherits": [
+        "cflags-libcxx-asan",
+        "flags-profile",
+        "default"
+      ]
+    }
+  ]
+}
